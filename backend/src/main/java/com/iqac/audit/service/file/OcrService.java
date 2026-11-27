@@ -93,11 +93,29 @@ public class OcrService {
     }
 
     private boolean isLocalTesseractAvailable() {
-        if (tesseractDataPath == null || tesseractDataPath.isBlank()) {
-            return false;
+        if (tesseractDataPath != null && !tesseractDataPath.isBlank()) {
+            File dataDir = new File(tesseractDataPath);
+            if (dataDir.exists() && dataDir.isDirectory()) {
+                return true;
+            }
         }
-        File dataDir = new File(tesseractDataPath);
-        return dataDir.exists() && dataDir.isDirectory();
+        // Auto-detect standard Linux / Docker container paths
+        String[] linuxPaths = {
+            "/usr/share/tessdata",
+            "/usr/share/tesseract-ocr/tessdata",
+            "/usr/share/tesseract-ocr/4.00/tessdata",
+            "/usr/share/tesseract-ocr/5/tessdata",
+            "/usr/local/share/tessdata"
+        };
+        for (String lp : linuxPaths) {
+            File f = new File(lp);
+            if (f.exists() && f.isDirectory()) {
+                this.tesseractDataPath = lp;
+                log.info("Auto-detected Linux Tesseract tessdata at: {}", lp);
+                return true;
+            }
+        }
+        return false;
     }
 
     private String performLocalOcr(byte[] fileBytes, String fileName) {

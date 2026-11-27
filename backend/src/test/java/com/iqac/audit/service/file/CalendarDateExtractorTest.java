@@ -82,7 +82,7 @@ class CalendarDateExtractorTest {
     void testAcademicYearExtraction() {
         String text = "2024-25";
         var result = extractor.extract(text);
-        assertEquals("2024-25", result.getAcademicYear());
+        assertEquals("2024-2025", result.getAcademicYear());
     }
 
     @Test

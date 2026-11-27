@@ -5,9 +5,25 @@ COPY pom.xml .
 COPY src ./src
 RUN mvn clean package -DskipTests
 
-# Stage 2: Minimal Java 17 JRE Runtime environment
+# Stage 2: Hardened Java 17 JRE Runtime environment with Tesseract OCR & non-root user
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY --from=build /app/target/audit-0.0.1-SNAPSHOT.jar app.jar
+
+# Install native Tesseract OCR packages and curl/wget for healthchecks
+RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-eng wget
+
+# Create non-root system user and upload directory
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
+    && mkdir -p /app/uploads \
+    && chown -R appuser:appgroup /app
+
+COPY --from=build --chown=appuser:appgroup /app/target/audit-0.0.1-SNAPSHOT.jar app.jar
+
+USER appuser
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
+  CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+
+ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]

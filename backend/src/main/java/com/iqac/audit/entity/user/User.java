@@ -24,7 +24,7 @@ public class User {
     private Role role;
 
     @Lob
-    @Column(columnDefinition = "LONGTEXT")
+    @Column(columnDefinition = "TEXT")
     private String profileImageBase64;
 
     private boolean enabled = true;

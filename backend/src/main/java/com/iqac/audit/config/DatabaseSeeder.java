@@ -113,10 +113,16 @@ public class DatabaseSeeder implements CommandLineRunner {
         getOrCreateAuditStatus(hs);
 
         if (userRepository.findByUsername("director").isEmpty() && userRepository.findByEmail("director@iqac.edu").isEmpty()) {
+            String initialPass = System.getenv("IQAC_INITIAL_ADMIN_PASSWORD");
+            if (initialPass == null || initialPass.isBlank()) {
+                initialPass = "password";
+                org.slf4j.LoggerFactory.getLogger(DatabaseSeeder.class)
+                    .warn("SECURITY WARNING: Seeded 'director' user with default password. Set IQAC_INITIAL_ADMIN_PASSWORD in production environment!");
+            }
             User user = new User();
             user.setUsername("director");
             user.setEmail("director@iqac.edu");
-            user.setPassword(passwordEncoder.encode("password"));
+            user.setPassword(passwordEncoder.encode(initialPass));
             user.setRole(directorRole);
             user.setEnabled(true);
 

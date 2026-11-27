@@ -15,7 +15,7 @@ public class AcademicCalendar {
     private String fileName;
 
     @Lob
-    @Column(name = "extracted_text", columnDefinition = "LONGTEXT")
+    @Column(name = "extracted_text", columnDefinition = "TEXT")
     private String extractedText;
 
     @Column(name = "extraction_status")

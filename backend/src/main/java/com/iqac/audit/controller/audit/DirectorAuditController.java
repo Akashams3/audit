@@ -677,15 +677,17 @@ public class DirectorAuditController {
     }
 
     @PostMapping("/department-status/{deptCode}/complete")
-    public ResponseEntity<?> completeDepartmentAudit(@PathVariable String deptCode) {
+    public ResponseEntity<?> completeDepartmentAudit(@PathVariable String deptCode, @RequestParam(value = "academicYear", required = false) String academicYear) {
         Department dept = departmentRepository.findByCode(deptCode)
                 .orElseThrow(() -> new RuntimeException("Department not found"));
+        String year = (academicYear != null && !academicYear.isBlank()) ? academicYear : "ALL";
         AuditStatus status = auditStatusRepository.findByDepartmentCode(deptCode)
                 .orElseGet(() -> {
                     AuditStatus s = new AuditStatus();
                     s.setDepartment(dept);
                     return s;
                 });
+        status.setAcademicYear(year);
         status.setStatus("AUDIT_COMPLETED");
         status.setLastUpdated(LocalDateTime.now());
         auditStatusRepository.save(status);
@@ -693,15 +695,17 @@ public class DirectorAuditController {
     }
 
     @PostMapping("/department-status/{deptCode}/reopen")
-    public ResponseEntity<?> reopenDepartmentAudit(@PathVariable String deptCode) {
+    public ResponseEntity<?> reopenDepartmentAudit(@PathVariable String deptCode, @RequestParam(value = "academicYear", required = false) String academicYear) {
         Department dept = departmentRepository.findByCode(deptCode)
                 .orElseThrow(() -> new RuntimeException("Department not found"));
+        String year = (academicYear != null && !academicYear.isBlank()) ? academicYear : "ALL";
         AuditStatus status = auditStatusRepository.findByDepartmentCode(deptCode)
                 .orElseGet(() -> {
                     AuditStatus s = new AuditStatus();
                     s.setDepartment(dept);
                     return s;
                 });
+        status.setAcademicYear(year);
         status.setStatus("IN_PROGRESS");
         status.setLastUpdated(LocalDateTime.now());
         auditStatusRepository.save(status);

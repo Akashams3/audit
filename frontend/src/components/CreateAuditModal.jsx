@@ -5,8 +5,6 @@ import { useAcademicYear } from '../context/AcademicYearContext';
 import { Upload, Sparkles, Plus } from 'lucide-react';
 
 const CreateAuditModal = ({ isOpen, onClose, onAuditCreated, invigilators = [], departments = [], academicCalendar = null }) => {
-  if (!isOpen) return null;
-
   const { selectedAcademicYear } = useAcademicYear();
 
   const [calForm, setCalForm] = useState({

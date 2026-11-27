@@ -20,6 +20,9 @@ public class AuditStatus {
     @Column(nullable = false)
     private String status; // IN_PROGRESS, SUBMITTED_TO_AUDITOR, AUDIT_COMPLETED
 
+    @Column(name = "academic_year")
+    private String academicYear;
+
     @Column(name = "last_updated", nullable = false)
     private LocalDateTime lastUpdated;
 
@@ -30,6 +33,14 @@ public class AuditStatus {
         this.department = department;
         this.status = status;
         this.lastUpdated = lastUpdated;
+    }
+
+    public String getAcademicYear() {
+        return academicYear;
+    }
+
+    public void setAcademicYear(String academicYear) {
+        this.academicYear = academicYear;
     }
 
     public Long getId() {

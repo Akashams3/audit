@@ -32,8 +32,9 @@ public class AcademicCalendarController {
         log.info("Received academic calendar upload request: {}", file.getOriginalFilename());
         AcademicCalendarResponse response = calendarService.processUpload(file);
         
+        String status = response.getExtractionStatus() != null ? response.getExtractionStatus() : "UNKNOWN";
         String message;
-        switch (response.getExtractionStatus()) {
+        switch (status) {
             case "COMPLETE":
                 message = "Academic calendar processed successfully. All dates extracted and validated.";
                 break;

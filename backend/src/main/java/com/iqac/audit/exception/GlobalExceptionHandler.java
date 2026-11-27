@@ -14,8 +14,13 @@ import java.util.Locale;
 import java.util.Map;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @Autowired
     private MessageSource messageSource;
@@ -49,6 +54,15 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorMap, HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<?> handleNoResourceFound(org.springframework.web.servlet.resource.NoResourceFoundException ex) {
+        Map<String, Object> errorMap = new HashMap<>();
+        errorMap.put("timestamp", LocalDateTime.now());
+        errorMap.put("status", HttpStatus.NOT_FOUND.value());
+        errorMap.put("message", "Requested API endpoint not found.");
+        return new ResponseEntity<>(errorMap, HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<?> handleRuntimeException(RuntimeException ex) {
         Map<String, Object> errorMap = new HashMap<>();
@@ -65,12 +79,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGeneralException(Exception ex) {
-        ex.printStackTrace();
+        log.error("Unhandled internal server exception: ", ex);
         Map<String, Object> errorMap = new HashMap<>();
         errorMap.put("timestamp", LocalDateTime.now());
         errorMap.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-        String msg = (ex.getMessage() != null && !ex.getMessage().trim().isEmpty()) ? ex.getMessage() : ex.toString();
-        errorMap.put("message", msg);
+        errorMap.put("message", "An unexpected error occurred. Please contact system support.");
         return new ResponseEntity<>(errorMap, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

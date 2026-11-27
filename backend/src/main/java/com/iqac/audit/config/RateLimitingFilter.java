@@ -39,9 +39,13 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
     private String extractClientIp(HttpServletRequest request) {
         String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader == null || xfHeader.isEmpty()) {
+        if (xfHeader == null || xfHeader.isBlank()) {
             return request.getRemoteAddr();
         }
-        return xfHeader.split(",")[0].trim();
+        String candidate = xfHeader.split(",")[0].trim();
+        if (candidate.matches("^[0-9a-fA-F:.]+$")) {
+            return candidate;
+        }
+        return request.getRemoteAddr();
     }
 }

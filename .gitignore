@@ -6,6 +6,10 @@ TODO.md
 .env.local
 *.env
 
+# Local database files
+backend/data/
+*.db
+*.mv.db
 
 # Uploads directory (Dynamic audit files)
 backend/uploads/
@@ -16,11 +20,13 @@ test_e2e.py
 test_schedule_e2e.py
 *.log
 .gemini/
+.metals/
 
 # Build and Dependency directories
 backend/target/
 frontend/dist/
 node_modules/
+frontend/node_modules/
 
 # IDE/Editor configurations
 .idea/
