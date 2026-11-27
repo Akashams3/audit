@@ -11,7 +11,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/director/audit-configs")
-@CrossOrigin(origins = "*")
 public class DepartmentAuditConfigController {
 
     @Autowired

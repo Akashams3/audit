@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/hod")
 @PreAuthorize("hasRole('ROLE_HOD')")
